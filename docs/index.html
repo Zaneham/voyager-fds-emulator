@@ -690,10 +690,10 @@
             <div class="distance-display">
                 <div class="distance-label">Voyager 1 Current Distance</div>
                 <div>
-                    <span class="distance-value" id="distance">24,596,234,112</span>
+                    <span class="distance-value" id="distance">25,935,491,317</span>
                     <span class="distance-unit">km</span>
                 </div>
-                <div class="signal-delay">Signal delay: <span id="signal-delay">22h 51m</span> one-way</div>
+                <div class="signal-delay">Signal delay: <span id="signal-delay">24h 1m</span> one-way</div>
             </div>
         </header>
 
@@ -913,10 +913,7 @@
                 &nbsp;•&nbsp;
                 <a href="https://github.com/Zaneham/setun70-emulator">Setun-70 Emulator</a>
             </div>
-            <p class="tagline">
-                "Voyager's last software update was in 1990. Thirty-five years of continuous operation,
-                24 billion kilometres from the nearest patch."
-            </p>
+            <p class="tagline">See you, space cowboy...</p>
         </footer>
     </div>
 
@@ -945,24 +942,27 @@
         // VOYAGER DISTANCE CALCULATOR
         // =============================================================================
 
+        function voyagerKm(now) {
+            const t = (now - Date.UTC(2026, 11, 6)) / 1000;
+            const vx = -4.823321298523741e9 - 2.069183632062263 * t;
+            const vy = -2.054628581848945e10 - 13.61140777872297 * t;
+            const vz = 1.486553989275630e10 + 9.831307175500493 * t;
+
+            const d = (now - Date.UTC(2000, 0, 1, 12)) / 86400000;
+            const rad = Math.PI / 180;
+            const g = (357.529 + 0.98560028 * d) * rad;
+            const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)
+                     - 1.397 * d / 36525) * rad;
+            const r = (1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g)) * 149597870.7;
+
+            return Math.hypot(vx + r * Math.cos(l), vy + r * Math.sin(l), vz);
+        }
+
         function updateVoyagerDistance() {
-            // Voyager 1 launch: Sept 5, 1977
-            // Approximate current distance and velocity
-            // As of 2024, roughly 24.5 billion km, moving at ~17 km/s
+            const distanceKm = voyagerKm(Date.now());
+            document.getElementById('distance').textContent = Math.floor(distanceKm).toLocaleString();
 
-            const launchDate = new Date('1977-09-05T12:56:00Z');
-            const now = new Date();
-            const secondsSinceLaunch = (now - launchDate) / 1000;
-
-            // Rough approximation: 17.1 km/s average velocity
-            const distanceKm = 14000000000 + (secondsSinceLaunch * 17.1);
-
-            // Format with commas
-            const formatted = Math.floor(distanceKm).toLocaleString();
-            document.getElementById('distance').textContent = formatted;
-
-            // Signal delay (speed of light: 299,792 km/s)
-            const delaySeconds = distanceKm / 299792;
+            const delaySeconds = distanceKm / 299792.458;
             const hours = Math.floor(delaySeconds / 3600);
             const minutes = Math.floor((delaySeconds % 3600) / 60);
             document.getElementById('signal-delay').textContent = `${hours}h ${minutes}m`;
